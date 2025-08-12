@@ -3,10 +3,15 @@ package be.bstorm;
 
 import be.bstorm.entities.User;
 import be.bstorm.mappers.UserMapper;
+import be.bstorm.repositories.UserRepository;
+import be.bstorm.repositories.impls.UserRepositoryImpl;
 import be.bstorm.utils.ConnectionFactory;
 
 import java.sql.*;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.Scanner;
 
 public class Main {
 
@@ -15,7 +20,33 @@ public class Main {
 //        demoStatement();
 //        demoPreparedStatement();
 
-        getAllUsers();
+//        getAllUsers();
+
+        UserRepository userRepo = new UserRepositoryImpl();
+        try {
+            List<User> users = userRepo.findAll();
+            for (User user : users){
+                System.out.println(user.getUsername());
+            }
+            System.out.println("=======");
+            Optional<User> user = userRepo.findById(42l);
+            if(user != null){
+                System.out.println(user.get().getUsername());
+            }
+            System.out.println("=======");
+
+            Scanner scanner = new Scanner(System.in);
+            System.out.println("Username:");
+            String newUsername = scanner.nextLine();
+            System.out.println("Password:");
+            String newPassword = scanner.nextLine();
+            User nUser = new User(newUsername, newPassword);
+            User createdUser = userRepo.save(nUser);
+            System.out.println(createdUser.getId() + createdUser.getUsername());
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public static void demoStatement() {

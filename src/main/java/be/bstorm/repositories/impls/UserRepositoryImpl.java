@@ -40,17 +40,30 @@ public class UserRepositoryImpl implements UserRepository {
             ResultSet rs = st.executeQuery();
 
             Optional<User> u = null;
-            if(rs.next()){
+            if (rs.next()) {
                 u = Optional.of(UserMapper.toUser(rs));
             }
-            
+
             return u;
         }
     }
 
     @Override
     public User save(User user) throws SQLException {
-        return null;
+        try (
+                Connection connection = ConnectionFactory.getConnection();
+                PreparedStatement st = connection.prepareStatement("INSERT INTO users (username, password) VALUES (?, ?)");
+        ) {
+            st.setString(1, user.getUsername());
+            st.setString(2, user.getPassword());
+            st.executeUpdate();
+
+            // Need to be fixed
+//            ResultSet generatedKeys = st.getGeneratedKeys();
+//            user.setId(generatedKeys.getLong(1));
+
+            return user;
+        }
     }
 
     @Override
