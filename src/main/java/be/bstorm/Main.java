@@ -4,18 +4,22 @@ package be.bstorm;
 import be.bstorm.utils.ConnectionFactory;
 
 import java.sql.*;
+import java.time.LocalDate;
 
 public class Main {
 
 
-    public static void main(String[] args){
+    public static void main(String[] args) {
 //        demoStatement();
-        demoPreparedStatement();
+//        demoPreparedStatement();
+
+        getAllUsers();
     }
 
     public static void demoStatement() {
         try {
-            Connection connection = ConnectionFactory.getConnection();;
+            Connection connection = ConnectionFactory.getConnection();
+            ;
             System.out.println("connection réussie");
 
             String username = "alice";
@@ -23,17 +27,17 @@ public class Main {
             String maliciousUsername = "alice'; DROP TABLE todos; --";
 
             try {
-                String sqlSelect = "SELECT * FROM users WHERE username = '"+ username+"'";
+                String sqlSelect = "SELECT * FROM users WHERE username = '" + username + "'";
                 System.out.println(sqlSelect);
 
                 Statement statement = connection.createStatement();
                 ResultSet resultSet = statement.executeQuery(sqlSelect);
-                if(resultSet.next()){
+                if (resultSet.next()) {
                     long id = resultSet.getLong("user_id");
                     String password = resultSet.getString("password");
                     System.out.println("Id de mon user:" + id + " " + password);
                 }
-            }catch (SQLException erorr){
+            } catch (SQLException erorr) {
                 System.out.println("Probleme dans la query:" + erorr.getMessage());
             }
 
@@ -56,20 +60,41 @@ public class Main {
                 System.out.println(sqlSelect);
 
                 PreparedStatement statement = connection.prepareStatement(sqlSelect);
-                statement.setString(1, maliciousUsername); // echapement de caracter
+                statement.setString(1, username); // echapement de caracter
 
                 ResultSet resultSet = statement.executeQuery();
-                if(resultSet.next()){
+                if (resultSet.next()) {
                     long id = resultSet.getLong("user_id");
                     String password = resultSet.getString("password");
                     System.out.println("Id de mon user:" + id + " " + password);
-                }else {
+                } else {
                     System.out.println("User not found");
                 }
-            }catch (SQLException erorr){
+            } catch (SQLException erorr) {
                 System.out.println("Probleme dans la query:" + erorr.getMessage());
             }
 
+        } catch (SQLException erorr) {
+            System.out.println("Probleme de connection:" + erorr.getMessage());
+        }
+    }
+
+    public static void getAllUsers() {
+        // try with resources
+        try (
+                Connection connection = ConnectionFactory.getConnection();
+                PreparedStatement st = connection.prepareStatement("SELECT * FROM users");
+                ResultSet rs = st.executeQuery();
+        ) {
+            while (rs.next()) {
+                Long id = rs.getLong("user_id");
+                String username = rs.getString("username");
+                LocalDate createdAt = rs.getDate("created_at").toLocalDate();
+
+                System.out.println("id: " + id + " " + username + " " + createdAt);
+            }
+
+            System.out.println("connection réussie");
         } catch (SQLException erorr) {
             System.out.println("Probleme de connection:" + erorr.getMessage());
         }
