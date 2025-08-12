@@ -1,6 +1,8 @@
 package be.bstorm;
 
 
+import be.bstorm.entities.User;
+import be.bstorm.mappers.UserMapper;
 import be.bstorm.utils.ConnectionFactory;
 
 import java.sql.*;
@@ -64,9 +66,13 @@ public class Main {
 
                 ResultSet resultSet = statement.executeQuery();
                 if (resultSet.next()) {
-                    long id = resultSet.getLong("user_id");
-                    String password = resultSet.getString("password");
-                    System.out.println("Id de mon user:" + id + " " + password);
+//                    Long id = resultSet.getLong("user_id");
+//                    String username2 = resultSet.getString("username");
+//                    String password = resultSet.getString("password");
+//                    LocalDate createdAt = resultSet.getDate("created_at").toLocalDate();
+//                    User u = new User(id, username2, password, createdAt);
+                    User u = UserMapper.toUser(resultSet);
+                    System.out.println("id: " + u.getId()+ " " + u.getUsername() + " " + u.getCreatedAt());
                 } else {
                     System.out.println("User not found");
                 }
@@ -87,11 +93,14 @@ public class Main {
                 ResultSet rs = st.executeQuery();
         ) {
             while (rs.next()) {
-                Long id = rs.getLong("user_id");
-                String username = rs.getString("username");
-                LocalDate createdAt = rs.getDate("created_at").toLocalDate();
+//                Long id = rs.getLong("user_id");
+//                String username = rs.getString("username");
+//                String password = rs.getString("password");
+//                LocalDate createdAt = rs.getDate("created_at").toLocalDate();
+//                User u = new User(id, username, password, createdAt);
+                User u = UserMapper.toUser(rs);
 
-                System.out.println("id: " + id + " " + username + " " + createdAt);
+                System.out.println("id: " + u.getId()+ " " + u.getUsername() + " " + u.getCreatedAt());
             }
 
             System.out.println("connection réussie");
