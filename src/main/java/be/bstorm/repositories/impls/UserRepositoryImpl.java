@@ -5,10 +5,7 @@ import be.bstorm.mappers.UserMapper;
 import be.bstorm.repositories.UserRepository;
 import be.bstorm.utils.ConnectionFactory;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -52,16 +49,15 @@ public class UserRepositoryImpl implements UserRepository {
     public User save(User user) throws SQLException {
         try (
                 Connection connection = ConnectionFactory.getConnection();
-                PreparedStatement st = connection.prepareStatement("INSERT INTO users (username, password) VALUES (?, ?)");
+                PreparedStatement st = connection.prepareStatement("INSERT INTO users (username, password) VALUES (?, ?)", Statement.RETURN_GENERATED_KEYS);
         ) {
             st.setString(1, user.getUsername());
             st.setString(2, user.getPassword());
             st.executeUpdate();
 
-            // Need to be fixed
-//            ResultSet generatedKeys = st.getGeneratedKeys();
-//            user.setId(generatedKeys.getLong(1));
-
+            ResultSet rs = st.getGeneratedKeys();
+            rs.next();
+            user.setId(rs.getLong(1));
             return user;
         }
     }
