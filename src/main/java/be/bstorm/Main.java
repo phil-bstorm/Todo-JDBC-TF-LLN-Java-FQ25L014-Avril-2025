@@ -52,7 +52,7 @@ public class Main {
 
             List<Todo> todos = todoRepo.findAll();
             for(Todo todo : todos){
-                System.out.println(todo.getTitle());
+                System.out.println(todo.getTitle() + " " + todo.getOwner().getUsername());
             }
 
         } catch (SQLException e) {

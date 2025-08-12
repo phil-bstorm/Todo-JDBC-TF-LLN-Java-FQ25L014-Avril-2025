@@ -20,12 +20,14 @@ public class TodoRepositoryImpl implements TodoRepository {
     public List<Todo> findAll() throws SQLException {
         try (
                 Connection connection = ConnectionFactory.getConnection();
-                PreparedStatement st = connection.prepareStatement("SELECT * FROM todos");
+                PreparedStatement st = connection.prepareStatement("SELECT t.todo_id, t.user_id, t.title, t.completed, t.created_at, " +
+                        "u.username AS user_name, u.created_at AS user_created_at " +
+                        "FROM todos t JOIN users u ON t.user_id = u.user_id ");
                 ResultSet rs = st.executeQuery();
         ) {
             List<Todo> todos = new ArrayList<Todo>();
             while (rs.next()) {
-                Todo u = TodoMapper.toTodo(rs);
+                Todo u = TodoMapper.toTodoDetailed(rs);
                 todos.add(u);
             }
             return todos;
@@ -36,14 +38,17 @@ public class TodoRepositoryImpl implements TodoRepository {
     public Optional<Todo> findById(long id) throws SQLException {
         try (
                 Connection connection = ConnectionFactory.getConnection();
-                PreparedStatement st = connection.prepareStatement("SELECT * FROM todos WHERE todo_id = ?");
+                PreparedStatement st = connection.prepareStatement("SELECT t.todo_id, t.user_id, t.title, t.completed, t.created_at, " +
+                        "u.username AS user_name, u.created_at AS user_created_at " +
+                        "FROM todos t JOIN users u ON t.user_id = u.user_id " +
+                        "WHERE todo_id = ?");
         ) {
             st.setLong(1, id);
             ResultSet rs = st.executeQuery();
 
             Optional<Todo> u = null;
             if (rs.next()) {
-                u = Optional.of(TodoMapper.toTodo(rs));
+                u = Optional.of(TodoMapper.toTodoDetailed(rs));
             }
 
             return u;

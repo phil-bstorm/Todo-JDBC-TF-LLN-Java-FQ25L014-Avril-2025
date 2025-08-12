@@ -18,6 +18,9 @@ public class Todo {
     private boolean completed;
     private LocalDate createdAt;
 
+    // propriété de navigation
+    private User owner;
+
     public Todo(long id, long userId, String title, boolean completed, LocalDate createdAt) {
         this.id = id;
         this.userId = userId;
@@ -69,5 +72,13 @@ public class Todo {
 
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public User getOwner() {
+        return owner;
+    }
+
+    public void setOwner(User owner) {
+        this.owner = owner;
     }
 }
