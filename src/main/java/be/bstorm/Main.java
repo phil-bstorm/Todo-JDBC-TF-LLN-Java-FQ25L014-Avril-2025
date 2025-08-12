@@ -1,9 +1,12 @@
 package be.bstorm;
 
 
+import be.bstorm.entities.Todo;
 import be.bstorm.entities.User;
 import be.bstorm.mappers.UserMapper;
+import be.bstorm.repositories.TodoRepository;
 import be.bstorm.repositories.UserRepository;
+import be.bstorm.repositories.impls.TodoRepositoryImpl;
 import be.bstorm.repositories.impls.UserRepositoryImpl;
 import be.bstorm.utils.ConnectionFactory;
 
@@ -23,6 +26,7 @@ public class Main {
 //        getAllUsers();
 
         UserRepository userRepo = new UserRepositoryImpl();
+        TodoRepository todoRepo = new TodoRepositoryImpl();
         try {
             List<User> users = userRepo.findAll();
             for (User user : users){
@@ -43,6 +47,13 @@ public class Main {
             User nUser = new User(newUsername, newPassword);
             User createdUser = userRepo.save(nUser);
             System.out.println(createdUser.getId() + createdUser.getUsername());
+
+            System.out.println("=======");
+
+            List<Todo> todos = todoRepo.findAll();
+            for(Todo todo : todos){
+                System.out.println(todo.getTitle());
+            }
 
         } catch (SQLException e) {
             throw new RuntimeException(e);
